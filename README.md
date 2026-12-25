@@ -4,7 +4,7 @@
 
 FileSure Company Search is a client-side web application for discovering Indian companies across a dataset of **600 fictional company records**. It is being built iteratively in well-scoped stages so users can eventually locate companies by current name, former name, Corporate Identification Number (CIN), partial terms, or misspelled queries, filter by state and company status, and export matched results to CSV.
 
-> **Current status:** Stage 1 (Project Foundation & Development Setup) is complete. Dataset integration, search, filtering, and CSV export are planned for subsequent stages and are **not yet implemented**.
+> **Current status:** Stage 2 (Dataset Integration, CSV Processing & Data Validation) is complete. Search, filtering, and CSV export are planned for subsequent stages and are **not yet implemented**.
 
 ---
 
@@ -82,26 +82,47 @@ Additional feature directories (`src/components/search/`, `src/components/filter
 
 ---
 
-## Dataset
+## Dataset Integration & Data Validation
 
-The supplied **fictional** Indian company dataset is stored unmodified at:
+The supplied **fictional** Indian company dataset (not live Ministry of Corporate Affairs data) is stored unmodified at:
 
 ```text
 public/companies.csv
 ```
 
-- **Records:** 600 companies (601 lines including header)
-- **Columns:** `company_number`, `name`, `old_name`, `state`, `incorporated`, `status`, `paid_up_capital_inr`
-- **Preservation:** Original values, duplicate company names (different CINs), former names, and formatting are preserved verbatim.
-- **Integration plan:** Starting in Stage 2, the app will load and validate `public/companies.csv` client-side from the static `public/` directory. In Stage 1, the CSV is stored and typed but not yet loaded at runtime.
+### Runtime Loading & Parsing
+
+- **Loader:** `src/data/companyDataService.ts` fetches `/companies.csv` asynchronously with single-flight in-memory promise caching so repeated mounts/renders never duplicate requests or parsing.
+- **Parser:** `src/data/companyParser.ts` uses **PapaParse** (RFC 4180) to handle quoted fields containing commas, escaped quotation marks, empty cells, UTF-8/BOM text, header mapping, missing/unexpected headers, and malformed rows.
+- **Normalization:** `src/data/companyNormalizer.ts` trims whitespace, collapses repeated whitespace for derived comparison keys, converts empty optional values to `null`, validates ISO dates (`YYYY-MM-DD`), and safely parses integers with precision-risk detection. Original company names, legal suffixes, and CINs are never overwritten.
+- **TypeScript model:** `src/types/company.ts` defines `CompanyCsvRow` (exact raw CSV strings) and `Company` (typed domain object preserving `raw`).
+- **Validation report:** `src/data/companyValidator.ts` separates critical `error`, `warning`, and `info` findings without silently dropping duplicate company names or optional fields.
+- **React integration:** `src/hooks/useCompanies.ts` exposes `companies`, `metadata`, `validation`, `isLoading`, `error`, and `reload` with unmount safety.
+
+### Verified Dataset Statistics (`public/companies.csv`)
+
+- **Total records:** 600 (600 valid, 0 invalid)
+- **Columns (7):** `company_number`, `name`, `old_name`, `state`, `incorporated`, `status`, `paid_up_capital_inr`
+- **Distinct states:** 10
+- **Distinct statuses:** 4 (`Active`: 339, `Amalgamated`: 91, `Strike Off`: 85, `Under Liquidation`: 85)
+- **Records with former names (`old_name`):** 90 (510 missing/empty — valid optional field)
+- **Duplicate `company_number`:** 0
+- **Duplicate current `name`:** 132 distinct names shared across multiple CINs (retained intentionally as warnings)
+- **Informational notes:** 4 `old_name` values shared by 2 companies; 29 distinct `old_name` values also appear verbatim as another company's current `name`.
+
+### Running Tests
+
+```bash
+npm run test
+```
 
 ---
 
 ## Development Roadmap
 
 1. **Project foundation** _(Complete)_ — repository setup, tooling, design tokens, dataset preservation, types, and application shell.
-2. **Dataset integration and validation** _(Next)_ — client-side CSV loading, parsing, and runtime schema validation.
-3. **Smart company search** _(Planned)_ — Fuse.js fuzzy search across current name, former name, and CIN.
+2. **Dataset integration and validation** _(Complete)_ — PapaParse CSV loading, normalization, runtime validation report, `useCompanies` hook, UI summary states, and automated Vitest tests.
+3. **Smart company search** _(Next)_ — Fuse.js fuzzy search across current name, former name, and CIN.
 4. **State and status filters** _(Planned)_ — multi-facet filtering across states and statuses.
 5. **Responsive user interface** _(Planned)_ — polished desktop, tablet, and mobile search/results views.
 6. **CSV export** _(Planned)_ — download filtered/matched results preserving all original columns.

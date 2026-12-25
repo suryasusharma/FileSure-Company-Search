@@ -1,4 +1,6 @@
 import {
+  AlertCircle,
+  AlertTriangle,
   Building2,
   CheckCircle2,
   Database,
@@ -6,11 +8,14 @@ import {
   Filter,
   Hash,
   History,
+  Info,
+  RefreshCw,
   Search,
   Sparkles,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { AppLayout } from './components/layout/AppLayout';
+import { useCompanies } from './hooks/useCompanies';
 
 interface CapabilityItem {
   readonly title: string;
@@ -72,8 +77,8 @@ const PLANNED_CAPABILITIES: readonly CapabilityItem[] = [
 
 const ROADMAP_STEPS: readonly RoadmapStep[] = [
   { stage: '01', title: 'Project foundation & design system', status: 'Complete' },
-  { stage: '02', title: 'Dataset integration & validation', status: 'Next' },
-  { stage: '03', title: 'Smart company search engine', status: 'Planned' },
+  { stage: '02', title: 'Dataset integration & validation', status: 'Complete' },
+  { stage: '03', title: 'Smart company search engine', status: 'Next' },
   { stage: '04', title: 'State & status filtering', status: 'Planned' },
   { stage: '05', title: 'Responsive results interface', status: 'Planned' },
   { stage: '06', title: 'CSV export preserving all fields', status: 'Planned' },
@@ -82,6 +87,11 @@ const ROADMAP_STEPS: readonly RoadmapStep[] = [
 ];
 
 export function App() {
+  const { companies, metadata, validation, isLoading, error, reload } = useCompanies();
+
+  const isEmpty = !isLoading && error === null && companies.length === 0;
+  const hasWarnings = (metadata?.warningCount ?? 0) > 0;
+
   return (
     <AppLayout>
       <div className="space-y-8 sm:space-y-10">
@@ -102,11 +112,186 @@ export function App() {
             </p>
 
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted">
-              A client-side search workspace designed for an Indian corporate dataset of 600
-              fictional company records—supporting lookups across current names, former names,
+              A client-side search workspace designed for an Indian corporate dataset of fictional
+              company records—supporting future lookups across current names, former names,
               Corporate Identification Numbers (CIN), partial queries, and imperfect spelling.
             </p>
           </div>
+        </section>
+
+        {/* Live Dataset Integration Summary */}
+        <section
+          aria-labelledby="dataset-status-heading"
+          className="rounded-xl border border-border-default bg-surface p-6 shadow-surface sm:p-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2
+                id="dataset-status-heading"
+                className="text-base font-semibold tracking-tight text-navy-900"
+              >
+                Dataset status
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Loaded from <span className="font-cin">/companies.csv</span> (fictional dataset)
+              </p>
+            </div>
+
+            {isLoading && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-border-default bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
+                <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                Loading dataset…
+              </span>
+            )}
+
+            {!isLoading && error !== null && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700">
+                <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                Load failed
+              </span>
+            )}
+
+            {isEmpty && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+                <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                Empty dataset
+              </span>
+            )}
+
+            {!isLoading && error === null && companies.length > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Dataset loaded &amp; validated
+              </span>
+            )}
+          </div>
+
+          {isLoading && (
+            <div
+              className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4"
+              role="status"
+              aria-label="Loading company dataset statistics"
+            >
+              {[1, 2, 3, 4].map((slot) => (
+                <div
+                  key={slot}
+                  className="h-[4.75rem] animate-pulse rounded-lg border border-border-subtle bg-surface-muted"
+                />
+              ))}
+            </div>
+          )}
+
+          {!isLoading && error !== null && (
+            <div
+              role="alert"
+              className="mt-5 flex flex-col items-start justify-between gap-4 rounded-lg border border-red-200 bg-red-50/70 p-4 sm:flex-row sm:items-center"
+            >
+              <div className="flex items-start gap-3">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-medium text-red-900">Unable to load company dataset</p>
+                  <p className="mt-1 text-xs text-red-700">{error}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={reload}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-red-300 bg-surface px-3 py-1.5 text-xs font-medium text-red-800 transition-colors hover:bg-red-50"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                Retry
+              </button>
+            </div>
+          )}
+
+          {isEmpty && (
+            <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50/70 p-4 text-sm text-amber-900">
+              The dataset loaded successfully, but it contains zero company records. Verify{' '}
+              <span className="font-cin text-xs">public/companies.csv</span> and retry.
+            </div>
+          )}
+
+          {!isLoading && error === null && metadata !== null && companies.length > 0 && (
+            <>
+              <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-lg border border-border-subtle bg-surface-muted px-4 py-3">
+                  <dt className="text-[0.6875rem] font-medium tracking-wide text-ink-muted uppercase">
+                    Companies Loaded
+                  </dt>
+                  <dd className="mt-1 text-2xl font-semibold tracking-tight text-navy-900">
+                    {metadata.totalRecords.toLocaleString('en-IN')}
+                  </dd>
+                </div>
+                <div className="rounded-lg border border-border-subtle bg-surface-muted px-4 py-3">
+                  <dt className="text-[0.6875rem] font-medium tracking-wide text-ink-muted uppercase">
+                    States Represented
+                  </dt>
+                  <dd className="mt-1 text-2xl font-semibold tracking-tight text-navy-900">
+                    {metadata.distinctStates}
+                  </dd>
+                </div>
+                <div className="rounded-lg border border-border-subtle bg-surface-muted px-4 py-3">
+                  <dt className="text-[0.6875rem] font-medium tracking-wide text-ink-muted uppercase">
+                    Company Statuses
+                  </dt>
+                  <dd className="mt-1 text-2xl font-semibold tracking-tight text-navy-900">
+                    {metadata.distinctStatuses}
+                  </dd>
+                </div>
+                <div className="rounded-lg border border-border-subtle bg-surface-muted px-4 py-3">
+                  <dt className="text-[0.6875rem] font-medium tracking-wide text-ink-muted uppercase">
+                    With Former Names
+                  </dt>
+                  <dd className="mt-1 text-2xl font-semibold tracking-tight text-navy-900">
+                    {metadata.recordsWithOldName}
+                  </dd>
+                </div>
+              </dl>
+
+              {hasWarnings && validation !== null && (
+                <details className="mt-4 rounded-lg border border-amber-200 bg-amber-50/50">
+                  <summary className="flex cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-xs font-medium text-amber-900 select-none">
+                    <span className="inline-flex items-center gap-2">
+                      <AlertTriangle className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+                      {metadata.warningCount} data-quality{' '}
+                      {metadata.warningCount === 1 ? 'warning' : 'warnings'} detected (all valid
+                      records preserved)
+                    </span>
+                    <span className="text-[0.6875rem] font-normal text-amber-800 underline">
+                      View summary
+                    </span>
+                  </summary>
+                  <div className="border-t border-amber-200/80 px-4 py-3 text-xs text-ink-secondary">
+                    <ul className="space-y-1.5">
+                      <li>
+                        <span className="font-medium text-navy-900">Critical errors:</span>{' '}
+                        {validation.countsBySeverity.error}
+                      </li>
+                      <li>
+                        <span className="font-medium text-navy-900">Duplicate current names:</span>{' '}
+                        {validation.duplicates.companyNames.length} distinct names shared across
+                        multiple CINs (retained intentionally)
+                      </li>
+                      <li>
+                        <span className="font-medium text-navy-900">
+                          Duplicate company numbers:
+                        </span>{' '}
+                        {validation.duplicates.companyNumbers.length}
+                      </li>
+                      <li>
+                        <span className="font-medium text-navy-900">
+                          Informational observations:
+                        </span>{' '}
+                        {validation.countsBySeverity.info} (including{' '}
+                        {validation.duplicates.oldNameMatchesOtherCurrentNameCount} former names
+                        matching another company&apos;s current name)
+                      </li>
+                    </ul>
+                  </div>
+                </details>
+              )}
+            </>
+          )}
         </section>
 
         {/* Clearly Marked Search Experience Placeholder */}
@@ -131,33 +316,10 @@ export function App() {
             </h2>
 
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-secondary">
-              This stage establishes the application architecture, TypeScript domain types, design
-              tokens, and preserved source dataset. Interactive search, filters, company result
-              views, and CSV export are intentionally reserved for subsequent stages.
+              The dataset is now loaded, parsed, and validated client-side. Interactive fuzzy
+              search, CIN and former-name matching, filters, and CSV export will be implemented in
+              Stages 3–6.
             </p>
-
-            <dl className="mt-6 grid w-full grid-cols-1 gap-3 border-t border-border-subtle pt-6 text-left sm:grid-cols-3">
-              <div className="rounded-lg bg-surface-muted px-4 py-3">
-                <dt className="text-[0.6875rem] font-medium tracking-wide text-ink-muted uppercase">
-                  Dataset Source
-                </dt>
-                <dd className="font-cin mt-1 text-xs font-medium text-navy-900">
-                  public/companies.csv
-                </dd>
-              </div>
-              <div className="rounded-lg bg-surface-muted px-4 py-3">
-                <dt className="text-[0.6875rem] font-medium tracking-wide text-ink-muted uppercase">
-                  Schema Status
-                </dt>
-                <dd className="mt-1 text-xs font-medium text-navy-900">7 columns typed</dd>
-              </div>
-              <div className="rounded-lg bg-surface-muted px-4 py-3">
-                <dt className="text-[0.6875rem] font-medium tracking-wide text-ink-muted uppercase">
-                  Current Stage
-                </dt>
-                <dd className="mt-1 text-xs font-medium text-emerald-700">Stage 1 Complete</dd>
-              </div>
-            </dl>
           </div>
         </section>
 
@@ -174,7 +336,7 @@ export function App() {
               >
                 Planned product capabilities
               </h2>
-              <span className="text-xs text-ink-muted">Not yet implemented</span>
+              <span className="text-xs text-ink-muted">Stages 2–6</span>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -187,8 +349,14 @@ export function App() {
                     <div className="flex h-8 w-8 items-center justify-center rounded-md border border-border-default bg-surface text-navy-900">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </div>
-                    <span className="rounded-full border border-border-default bg-surface px-2.5 py-0.5 text-[0.6875rem] font-medium text-ink-muted">
-                      {stage}
+                    <span
+                      className={
+                        stage === 'Stage 2'
+                          ? 'rounded-full bg-emerald-50 px-2.5 py-0.5 text-[0.6875rem] font-medium text-emerald-700'
+                          : 'rounded-full border border-border-default bg-surface px-2.5 py-0.5 text-[0.6875rem] font-medium text-ink-muted'
+                      }
+                    >
+                      {stage === 'Stage 2' ? 'Done' : stage}
                     </span>
                   </div>
                   <h3 className="text-sm font-semibold text-navy-900">{title}</h3>
