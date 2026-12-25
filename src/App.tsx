@@ -142,6 +142,9 @@ export function App() {
                 isSearching={isSearching}
                 query={query}
                 onClearFilters={clearAllFilters}
+                onClearSearch={() => {
+                  setQuery('');
+                }}
               />
             </div>
           </section>
