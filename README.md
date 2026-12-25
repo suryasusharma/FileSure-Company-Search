@@ -4,7 +4,7 @@
 
 FileSure Company Search is a client-side web application for discovering Indian companies across a dataset of **600 fictional company records**. It is being built iteratively in well-scoped stages so users can eventually locate companies by current name, former name, Corporate Identification Number (CIN), partial terms, or misspelled queries, filter by state and company status, and export matched results to CSV.
 
-> **Current status:** Stage 2 (Dataset Integration, CSV Processing & Data Validation) is complete. Search, filtering, and CSV export are planned for subsequent stages and are **not yet implemented**.
+> **Current status:** Stage 3 (Intelligent Search Engine & Smart Matching) is complete. State/status filters, CSV export, and deployment are planned for subsequent stages and are **not yet implemented**.
 
 ---
 
@@ -118,12 +118,36 @@ npm run test
 
 ---
 
+## Intelligent Search Engine
+
+FileSure uses a deterministic hybrid search pipeline in `src/lib/search/` combining exact/partial matching with **Fuse.js** for typo tolerance (using the fictional 600-record dataset — not live government records):
+
+- **Searchable fields:** `company_number` (CIN), `name` (current registered name), and `old_name` (former company name).
+- **Normalization (`searchNormalizer.ts`):** Separate CIN normalization (uppercase, whitespace-trimmed, no characters removed) and name normalization (lowercase, punctuation stripped, canonical legal suffixes `PRIVATE LIMITED` / `PVT LTD` / `LIMITED` mapped only in derived keys). Displayed original names are never modified.
+- **CIN matching (`cinMatcher.ts`):** Dedicated exact and partial CIN matching; ordinary name queries are never mistaken for CINs.
+- **Ranking hierarchy (`searchRanking.ts`):**
+  1. Exact CIN
+  2. Exact current company name
+  3. Exact former company name
+  4. Current company-name prefix
+  5. Former company-name prefix
+  6. Strong current-name partial / partial CIN
+  7. Strong former-name partial
+  8. Current-name fuzzy match (Fuse.js)
+  9. Former-name fuzzy match (Fuse.js)
+     Ties break deterministically by internal relevance score, then `company_number` ascending.
+- **Fuzzy configuration (`searchMatcher.ts`):** Fuse.js with `threshold: 0.38`, `ignoreLocation: true`, `minMatchCharLength: 3`, weighted `normalizedName` (0.65) and `normalizedOldName` (0.35). Disabled on queries shorter than 3 characters to prevent noisy false positives.
+- **Duplicate handling:** Results are deduplicated only by `company_number`. Companies sharing identical current or former names remain separate and distinguishable via CIN, state, incorporation date, and status.
+- **Match explanations:** Every result includes `matchType`, `matchedField`, `matchedValue`, and a concise human-readable explanation.
+
+---
+
 ## Development Roadmap
 
 1. **Project foundation** _(Complete)_ — repository setup, tooling, design tokens, dataset preservation, types, and application shell.
 2. **Dataset integration and validation** _(Complete)_ — PapaParse CSV loading, normalization, runtime validation report, `useCompanies` hook, UI summary states, and automated Vitest tests.
-3. **Smart company search** _(Next)_ — Fuse.js fuzzy search across current name, former name, and CIN.
-4. **State and status filters** _(Planned)_ — multi-facet filtering across states and statuses.
+3. **Smart company search** _(Complete)_ — hybrid deterministic + Fuse.js search across current name, former name, and CIN with explainable ranking.
+4. **State and status filters** _(Next)_ — multi-facet filtering across states and statuses.
 5. **Responsive user interface** _(Planned)_ — polished desktop, tablet, and mobile search/results views.
 6. **CSV export** _(Planned)_ — download filtered/matched results preserving all original columns.
 7. **Testing and quality assurance** _(Planned)_ — automated tests for parsing, search, filtering, and export.

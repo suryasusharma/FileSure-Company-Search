@@ -35,7 +35,7 @@ export function Navbar() {
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-border-default bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
-            <span className="hidden sm:inline">Stage 2:</span> Dataset Layer
+            <span className="hidden sm:inline">Stage 3:</span> Smart Search
           </span>
         </div>
       </div>
