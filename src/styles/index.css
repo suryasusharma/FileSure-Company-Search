@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Brand Palette */
+  --color-navy-950: #0a1422;
+  --color-navy-900: #101e32;
+  --color-navy-800: #192d47;
+  --color-navy-700: #243d5d;
+
+  --color-emerald-700: #116b49;
+  --color-emerald-600: #16845b;
+  --color-emerald-500: #1c9d6d;
+  --color-emerald-100: #e3f4ec;
+  --color-emerald-50: #f1faf6;
+
+  /* Neutrals */
+  --color-canvas: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-border-subtle: #e5ebf2;
+  --color-border-default: #dce3ec;
+  --color-border-strong: #c4cfdd;
+  --color-ink-primary: #172435;
+  --color-ink-secondary: #4e5f74;
+  --color-ink-muted: #67778b;
+
+  /* Typography */
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii */
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+  --radius-badge: 9999px;
+
+  /* Shadows */
+  --shadow-surface: 0 1px 2px 0 rgb(16 30 50 / 0.04), 0 1px 3px 0 rgb(16 30 50 / 0.03);
+  --shadow-elevated: 0 4px 12px -2px rgb(16 30 50 / 0.07), 0 2px 4px -2px rgb(16 30 50 / 0.04);
+}
+
+:root {
+  color-scheme: light;
+  --fs-navy: #101e32;
+  --fs-emerald: #16845b;
+  --fs-emerald-tint: #f1faf6;
+  --fs-bg: #f5f7fa;
+  --fs-surface: #ffffff;
+  --fs-text-primary: #172435;
+  --fs-text-secondary: #4e5f74;
+  --fs-text-muted: #67778b;
+  --fs-border: #dce3ec;
+  --fs-border-subtle: #e5ebf2;
+  --fs-focus-ring: #16845b;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--fs-bg);
+    color: var(--fs-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--fs-bg);
+    color: var(--fs-text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fs-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.font-cin {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
