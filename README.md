@@ -4,7 +4,7 @@
 
 FileSure Company Search is a client-side web application for discovering Indian companies across a dataset of **600 fictional company records**. It is being built iteratively in well-scoped stages so users can eventually locate companies by current name, former name, Corporate Identification Number (CIN), partial terms, or misspelled queries, filter by state and company status, and export matched results to CSV.
 
-> **Current status:** Stage 3 (Intelligent Search Engine & Smart Matching) is complete. State/status filters, CSV export, and deployment are planned for subsequent stages and are **not yet implemented**.
+> **Current status:** Stage 4 (Advanced Filtering, State & Company Status) is complete. CSV export, final deployment, and submission prep are planned for subsequent stages and are **not yet implemented**.
 
 ---
 
@@ -142,13 +142,27 @@ FileSure uses a deterministic hybrid search pipeline in `src/lib/search/` combin
 
 ---
 
+## Advanced Filtering
+
+FileSure provides dynamic **State** and **Company Status** filtering under `src/lib/filters/` and `src/components/filters/`:
+
+- **Dynamic options (`filterOptions.ts`):** States and statuses are derived at runtime from the loaded dataset (trimmed, deduplicated, empty values excluded, sorted alphabetically).
+- **Combined AND logic (`companyFilters.ts`):** Selecting both a state and a status returns only companies matching both conditions.
+- **Search + filter composition:** Filters always run on top of Stage 3 `CompanySearchResult[]` without rebuilding the search index, mutating company records, or altering ranking order / match explanations.
+- **Active filter chips (`ActiveFilterChips.tsx`):** Every active filter appears as a removable chip; removing one leaves the other active and preserves the current search query.
+- **Clear-all behavior (`ClearFiltersButton.tsx`):** Resets state and status filters without erasing the search input.
+- **Responsive layout (`FilterPanel.tsx`):** Compact sidebar on desktop (`lg:col-span-3`) and collapsible toggle panel on tablet/mobile.
+- **Result counts & empty states:** Distinguishes between zero search matches and zero results remaining after filtering (with a direct `Clear filters` action in the latter case).
+
+---
+
 ## Development Roadmap
 
 1. **Project foundation** _(Complete)_ — repository setup, tooling, design tokens, dataset preservation, types, and application shell.
 2. **Dataset integration and validation** _(Complete)_ — PapaParse CSV loading, normalization, runtime validation report, `useCompanies` hook, UI summary states, and automated Vitest tests.
 3. **Smart company search** _(Complete)_ — hybrid deterministic + Fuse.js search across current name, former name, and CIN with explainable ranking.
-4. **State and status filters** _(Next)_ — multi-facet filtering across states and statuses.
-5. **Responsive user interface** _(Planned)_ — polished desktop, tablet, and mobile search/results views.
+4. **State and status filters** _(Complete)_ — dynamic state and status filters, AND-logic composition, active chips, clear-all, and mobile collapsible panel.
+5. **Responsive user interface** _(Next)_ — polished desktop, tablet, and mobile search/results views.
 6. **CSV export** _(Planned)_ — download filtered/matched results preserving all original columns.
 7. **Testing and quality assurance** _(Planned)_ — automated tests for parsing, search, filtering, and export.
 8. **Deployment and submission preparation** _(Planned)_ — final production polish and deployment.

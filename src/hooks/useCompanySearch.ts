@@ -32,9 +32,12 @@ export function useCompanySearch(
   const [debouncedQuery, setDebouncedQuery] = useState<string>(query);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedQuery(query);
-    }, query.trim().length === 0 ? 0 : debounceMs);
+    const timer = window.setTimeout(
+      () => {
+        setDebouncedQuery(query);
+      },
+      query.trim().length === 0 ? 0 : debounceMs,
+    );
 
     return () => {
       window.clearTimeout(timer);

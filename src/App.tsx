@@ -1,15 +1,36 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, Building2, CheckCircle2, RefreshCw } from 'lucide-react';
+import { ActiveFilterChips } from './components/filters/ActiveFilterChips';
+import { FilterPanel } from './components/filters/FilterPanel';
 import { AppLayout } from './components/layout/AppLayout';
 import { SearchBar } from './components/search/SearchBar';
 import { SearchResults } from './components/search/SearchResults';
 import { useCompanies } from './hooks/useCompanies';
+import { useCompanyFilters } from './hooks/useCompanyFilters';
 import { useCompanySearch } from './hooks/useCompanySearch';
+import { filterSearchResults } from './lib/filters/companyFilters';
 
 export function App() {
   const { companies, metadata, isLoading, error, reload } = useCompanies();
   const [query, setQuery] = useState('');
-  const { results, hasQuery, isSearching } = useCompanySearch(companies, query);
+
+  const { results: searchResults, hasQuery, isSearching } = useCompanySearch(companies, query);
+  const {
+    filters,
+    options,
+    activeFilterCount,
+    hasActiveFilters,
+    setStateFilter,
+    setStatusFilter,
+    clearStateFilter,
+    clearStatusFilter,
+    clearAllFilters,
+  } = useCompanyFilters(companies);
+
+  const filteredResults = useMemo(
+    () => filterSearchResults(searchResults, filters),
+    [searchResults, filters],
+  );
 
   const hasWarnings = (metadata?.warningCount ?? 0) > 0;
 
@@ -88,15 +109,41 @@ export function App() {
           </div>
         </section>
 
-        {/* Search Results */}
+        {/* Search & Filter Workspace */}
         {!isLoading && error === null && (
-          <section aria-label="Search results workspace">
-            <SearchResults
-              results={results}
-              hasQuery={hasQuery}
-              isSearching={isSearching}
-              query={query}
-            />
+          <section
+            aria-label="Search results and filters workspace"
+            className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+          >
+            <div className="lg:col-span-3">
+              <FilterPanel
+                options={options}
+                filters={filters}
+                activeFilterCount={activeFilterCount}
+                onStateChange={setStateFilter}
+                onStatusChange={setStatusFilter}
+                onClearAll={clearAllFilters}
+              />
+            </div>
+
+            <div className="space-y-4 lg:col-span-9">
+              <ActiveFilterChips
+                filters={filters}
+                onRemoveState={clearStateFilter}
+                onRemoveStatus={clearStatusFilter}
+                onClearAll={clearAllFilters}
+              />
+
+              <SearchResults
+                results={filteredResults}
+                totalUnfilteredCount={searchResults.length}
+                hasActiveFilters={hasActiveFilters}
+                hasQuery={hasQuery}
+                isSearching={isSearching}
+                query={query}
+                onClearFilters={clearAllFilters}
+              />
+            </div>
           </section>
         )}
       </div>
