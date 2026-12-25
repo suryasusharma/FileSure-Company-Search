@@ -4,7 +4,7 @@
 
 FileSure Company Search is a client-side web application for discovering Indian companies across a dataset of **600 fictional company records**. It is being built iteratively in well-scoped stages so users can eventually locate companies by current name, former name, Corporate Identification Number (CIN), partial terms, or misspelled queries, filter by state and company status, and export matched results to CSV.
 
-> **Current status:** Stage 6 (CSV Export & Data Portability) is complete. Final testing/QA polish and deployment are planned for subsequent stages.
+> **Current status:** Stage 7 (Production Deployment, Optimization & Launch Readiness) configuration is complete. Connect the GitHub repository to Vercel to publish the live public URL.
 
 ---
 
@@ -170,6 +170,26 @@ FileSure provides client-side CSV export via `src/lib/exportCsv.ts` and `src/com
 
 ---
 
+## Production Deployment
+
+The app is configured for zero-backend static hosting on **Vercel** (`vercel.json`):
+
+- **Framework preset:** Vite
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+- **SPA routing:** Non-asset routes rewrite to `/index.html`, while `/assets/*`, `/companies.csv`, and `/favicon.svg` are served directly.
+- **Security headers:** `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and UTF-8 `text/csv` headers on `/companies.csv`.
+- **CI verification:** `.github/workflows/ci.yml` runs `lint`, `typecheck`, `test`, and `build` on every push and pull request to `main`.
+- **Client-side data notice:** Because this is a static client-side app with no backend, `public/companies.csv` (a fictional 600-record dataset) is publicly served with the frontend bundle. Do not place sensitive or private records in `public/`.
+
+### Deploying to Vercel
+
+1. Sign in to [Vercel](https://vercel.com) and import `https://github.com/suryasusharma/FileSure-Company-Search`.
+2. Vercel automatically detects `vercel.json` (`vite`, `npm run build`, `dist`).
+3. Deploy from the `main` branch. Subsequent pushes to `main` trigger automatic deployments.
+
+---
+
 ## Development Roadmap
 
 1. **Project foundation** _(Complete)_ — repository setup, tooling, design tokens, dataset preservation, types, and application shell.
@@ -178,5 +198,5 @@ FileSure provides client-side CSV export via `src/lib/exportCsv.ts` and `src/com
 4. **State and status filters** _(Complete)_ — dynamic state and status filters, AND-logic composition, active chips, clear-all, and mobile collapsible panel.
 5. **Responsive user interface** _(Complete)_ — polished `CompanyResultCard` with INR paid-up capital formatting, `CompanyStatusBadge`, keyboard-accessible `CopyCinButton`, expandable `"Why this result?"` details, and refined empty states.
 6. **CSV export** _(Complete)_ — three export scopes, UTF-8 BOM, PapaParse RFC 4180 serialization, formula-injection protection, and automated roundtrip tests.
-7. **Testing and quality assurance** _(Next)_ — automated tests for parsing, search, filtering, and export.
-8. **Deployment and submission preparation** _(Planned)_ — final production polish and deployment.
+7. **Production deployment & readiness** _(Configured — awaiting Vercel authorization)_ — `vercel.json`, SEO/Open Graph metadata, security headers, and GitHub Actions CI.
+8. **Final submission preparation** _(Next)_ — live-URL verification and submission polish.
