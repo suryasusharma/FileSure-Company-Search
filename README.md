@@ -4,7 +4,7 @@
 
 FileSure Company Search is a client-side web application for discovering Indian companies across a dataset of **600 fictional company records**. It is being built iteratively in well-scoped stages so users can eventually locate companies by current name, former name, Corporate Identification Number (CIN), partial terms, or misspelled queries, filter by state and company status, and export matched results to CSV.
 
-> **Current status:** Stage 5 (Premium UI/UX Refinement & Responsive Company Results) is complete. CSV export and deployment are planned for subsequent stages and are **not yet implemented**.
+> **Current status:** Stage 6 (CSV Export & Data Portability) is complete. Final testing/QA polish and deployment are planned for subsequent stages.
 
 ---
 
@@ -156,6 +156,20 @@ FileSure provides dynamic **State** and **Company Status** filtering under `src/
 
 ---
 
+## CSV Export
+
+FileSure provides client-side CSV export via `src/lib/exportCsv.ts` and `src/components/export/ExportMenu.tsx`:
+
+- **Three export scopes:**
+  - **Export all companies** (`filesure-all-companies-YYYY-MM-DD.csv`) — full loaded dataset.
+  - **Export filtered companies** (`filesure-filtered-companies-YYYY-MM-DD.csv`) — records matching active state/status filters.
+  - **Export current search results** (`filesure-search-results-YYYY-MM-DD.csv`) — currently visible results respecting query, ranking, and filters.
+- **Data integrity:** Exports from `company.raw` using **PapaParse** (`unparse`) so all original columns and blank values are preserved verbatim.
+- **Encoding:** UTF-8 with BOM (`\uFEFF`) for Excel compatibility.
+- **Formula-injection mitigation:** Prefixing `'` on untrusted text cells starting with `=`, `+`, `-`, `@`, tab, or CR, while leaving legitimate numeric values untouched.
+
+---
+
 ## Development Roadmap
 
 1. **Project foundation** _(Complete)_ — repository setup, tooling, design tokens, dataset preservation, types, and application shell.
@@ -163,6 +177,6 @@ FileSure provides dynamic **State** and **Company Status** filtering under `src/
 3. **Smart company search** _(Complete)_ — hybrid deterministic + Fuse.js search across current name, former name, and CIN with explainable ranking.
 4. **State and status filters** _(Complete)_ — dynamic state and status filters, AND-logic composition, active chips, clear-all, and mobile collapsible panel.
 5. **Responsive user interface** _(Complete)_ — polished `CompanyResultCard` with INR paid-up capital formatting, `CompanyStatusBadge`, keyboard-accessible `CopyCinButton`, expandable `"Why this result?"` details, and refined empty states.
-6. **CSV export** _(Next)_ — download filtered/matched results preserving all original columns.
-7. **Testing and quality assurance** _(Planned)_ — automated tests for parsing, search, filtering, and export.
+6. **CSV export** _(Complete)_ — three export scopes, UTF-8 BOM, PapaParse RFC 4180 serialization, formula-injection protection, and automated roundtrip tests.
+7. **Testing and quality assurance** _(Next)_ — automated tests for parsing, search, filtering, and export.
 8. **Deployment and submission preparation** _(Planned)_ — final production polish and deployment.

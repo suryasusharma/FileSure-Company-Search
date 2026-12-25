@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, Building2, CheckCircle2, RefreshCw } from 'lucide-react';
+import { ExportMenu } from './components/export/ExportMenu';
 import { ActiveFilterChips } from './components/filters/ActiveFilterChips';
 import { FilterPanel } from './components/filters/FilterPanel';
 import { AppLayout } from './components/layout/AppLayout';
@@ -8,7 +9,7 @@ import { SearchResults } from './components/search/SearchResults';
 import { useCompanies } from './hooks/useCompanies';
 import { useCompanyFilters } from './hooks/useCompanyFilters';
 import { useCompanySearch } from './hooks/useCompanySearch';
-import { filterSearchResults } from './lib/filters/companyFilters';
+import { filterSearchResults, matchesCompanyFilters } from './lib/filters/companyFilters';
 
 export function App() {
   const { companies, metadata, isLoading, error, reload } = useCompanies();
@@ -30,6 +31,16 @@ export function App() {
   const filteredResults = useMemo(
     () => filterSearchResults(searchResults, filters),
     [searchResults, filters],
+  );
+
+  const filteredAllCompanies = useMemo(
+    () => companies.filter((company) => matchesCompanyFilters(company, filters)),
+    [companies, filters],
+  );
+
+  const searchResultCompanies = useMemo(
+    () => filteredResults.map((result) => result.company),
+    [filteredResults],
   );
 
   const hasWarnings = (metadata?.warningCount ?? 0) > 0;
@@ -127,12 +138,25 @@ export function App() {
             </div>
 
             <div className="space-y-4 lg:col-span-9">
-              <ActiveFilterChips
-                filters={filters}
-                onRemoveState={clearStateFilter}
-                onRemoveStatus={clearStatusFilter}
-                onClearAll={clearAllFilters}
-              />
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <ActiveFilterChips
+                    filters={filters}
+                    onRemoveState={clearStateFilter}
+                    onRemoveStatus={clearStatusFilter}
+                    onClearAll={clearAllFilters}
+                  />
+                </div>
+
+                <ExportMenu
+                  allCompanies={companies}
+                  filteredCompanies={filteredAllCompanies}
+                  searchResultCompanies={searchResultCompanies}
+                  columns={metadata?.headers}
+                  hasActiveFilters={hasActiveFilters}
+                  hasQuery={hasQuery}
+                />
+              </div>
 
               <SearchResults
                 results={filteredResults}
